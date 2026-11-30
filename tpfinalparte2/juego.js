@@ -1,54 +1,158 @@
 class Juego {
-  constructor(imagenMarini, imagenPiedra) {
-    this.personaje = new Marini(width / 2, height - 100, imagenMarini);
+  constructor(imgMarini, imgPiedra, imgAcantilado, sndJuego, sndGanaste, sndPerdiste) {
+    // Recursos recibidos por parámetro (encapsulamiento)
+    this.sonidoJuego = sndJuego;
+    this.sonidoGanaste = sndGanaste;
+    this.sonidoPerdiste = sndPerdiste;
 
+    // Estado de pantallas: 0=Inicio, 1=Instrucciones, 2=Juego, 3=Créditos
+    this.pantalla = 0;
+
+    // Instancias de objetos
+    this.acantilado = new Acantilado(imgAcantilado);
+    this.personaje = new Marini(width / 2, height - 100, imgMarini);
+
+    // Arreglo de piedras creado con ciclo for (como el ejemplo de Nave)
+    this.cantPiedras = 7;
+    this.piedras = [];
+    for (let i = 0; i < this.cantPiedras; i++) {
+      this.piedras[i] = new Piedra(imgPiedra, -i * 170);
+    }
+
+    // Botones de navegación (objetos de la clase Boton)
+    this.botonJugar = new Boton("JUGAR", 300, 275, 200, 50);
+    this.botonCreditos = new Boton("CRÉDITOS", 300, 345, 200, 50);
+    this.botonComenzar = new Boton("COMENZAR", 300, 335, 200, 50);
+    this.botonVolver = new Boton("VOLVER", 300, 345, 200, 50);
+    this.botonReintentar = new Boton("REINTENTAR", 300, 275, 200, 50);
+    this.botonVolverInicio = new Boton("VOLVER AL INICIO", 300, 345, 200, 50);
+
+    // Variables de estado de la partida
     this.vidas = 3;
     this.puntos = 0;
     this.perdio = false;
     this.gano = false;
     this.tiempoFinal = 0;
 
-    //animaciones
+    // Variables de animación
     this.brillo = 0;
     this.cambioBrillo = 3;
     this.brilloTexto = 0;
     this.oscuridad = 0;
-
-    this.piedras = [];
-    this.piedras[0] = new Piedra(280, -30, 30, 3, imagenPiedra);
-    this.piedras[1] = new Piedra(400, -160, 45, 4, imagenPiedra);
-    this.piedras[2] = new Piedra(520, -280, 25, 3, imagenPiedra);
-    this.piedras[3] = new Piedra(230, -450, 35, 3, imagenPiedra);
-    this.piedras[4] = new Piedra(350, -650, 40, 4, imagenPiedra);
-    this.piedras[5] = new Piedra(470, -850, 30, 3, imagenPiedra);
-    this.piedras[6] = new Piedra(570, -1050, 35, 4, imagenPiedra);
-
-    this.acantilado = new Acantilado(imagenAcantilado);
   }
 
-  dibujarJuego() {
+  dibujar() {
+    if (this.pantalla == 0) {
+      this.dibujarInicio();
+    } else if (this.pantalla == 1) {
+      this.dibujarInstrucciones();
+    } else if (this.pantalla == 2) {
+      this.dibujarPartida();
+    } else if (this.pantalla == 3) {
+      this.dibujarCreditos();
+    }
+  }
+
+  dibujarFondoOscuro() {
+    this.acantilado.dibujar();
+    noStroke();
+    fill(0, 0, 0, 190);
+    rect(0, 0, width, height);
+  }
+
+  dibujarInicio() {
+    this.dibujarFondoOscuro();
+    textAlign(CENTER);
+    textFont("Georgia");
+
+    fill(210, 170, 160);
+    textStyle(NORMAL);
+    textSize(20);
+    text("LA ISLA DEL MEDIODÍA", 400, 105);
+
+    fill(245, 230, 220);
+    textStyle(BOLD);
+    textSize(43);
+    text("DESAFÍO EN LAS ALTURAS", 400, 180);
+
+    fill(220, 200, 190);
+    textStyle(ITALIC);
+    textSize(19);
+    text("¿Logrará Marini llegar a la cima?", 400, 225);
+
+    this.botonJugar.dibujar();
+    this.botonCreditos.dibujar();
+  }
+
+  dibujarInstrucciones() {
+    this.dibujarFondoOscuro();
+    textAlign(CENTER);
+    textFont("Georgia");
+    textStyle(BOLD);
+    fill(245, 230, 220);
+    textSize(42);
+    text("INSTRUCCIONES", 400, 85);
+
+    textStyle(NORMAL);
+    textSize(21);
+    text("Ayudá a Marini a llegar a la cima.", 400, 145);
+    text("Esquivá 15 rocas para ganar.", 400, 185);
+    text("Tenés 3 vidas.", 400, 225);
+
+    textSize(22);
+    fill(220, 175, 165);
+    text("A = IZQUIERDA      D = DERECHA", 400, 275);
+
+    this.botonComenzar.dibujar();
+  }
+
+  dibujarCreditos() {
+    this.dibujarFondoOscuro();
+    textAlign(CENTER);
+    textFont("Georgia");
+    textStyle(BOLD);
+    fill(245, 230, 220);
+    textSize(48);
+    text("CRÉDITOS", 400, 95);
+
+    fill(210, 170, 160);
+    textSize(23);
+    text("LA ISLA DEL MEDIODÍA", 400, 155);
+
+    fill(245, 230, 220);
+    textSize(21);
+    text("ALUMNAS:", 400, 215);
+    textSize(24);
+    text("SOFIA RAYER", 400, 255);
+    text("ROCIO MONTERO", 400, 290);
+
+    this.botonVolver.dibujar();
+  }
+
+  dibujarPartida() {
     if (this.perdio || this.gano) {
       this.dibujarFinal();
       return;
     }
 
-    //personaje y piedras
-    this.acantilado.dibujarAcantilado();
-    this.personaje.dibujarMarini();
+    this.acantilado.dibujar();
+    this.personaje.dibujar();
 
     for (let i = 0; i < this.piedras.length; i++) {
-      this.piedras[i].dibujarPiedra();
+      this.piedras[i].dibujar();
       this.piedras[i].caer();
     }
 
-    //colisiones y puntos
     this.verificarColisiones();
 
-    if (this.perdio == false) {
+    if (!this.perdio) {
       this.contarPuntos();
     }
 
-    //vidas y puntaje en pantalla
+    this.dibujarHUD();
+  }
+
+  dibujarHUD() {
     textAlign(LEFT);
     textFont("Georgia");
     textStyle(BOLD);
@@ -58,7 +162,6 @@ class Juego {
 
     fill(200, 50, 50);
     textSize(25);
-
     for (let i = 0; i < this.vidas; i++) {
       text("♥", 110 + i * 30, 35);
     }
@@ -68,134 +171,93 @@ class Juego {
     text("PIEDRAS: " + this.puntos + "/15", 570, 35);
   }
 
-  //movimiento
   teclaPresionada(keyCode) {
-    if (this.perdio == false && this.gano == false) {
+    if (this.pantalla == 2 && !this.perdio && !this.gano) {
       this.personaje.teclaPresionada(keyCode);
     }
   }
 
-
-  //colisiones
   verificarColisiones() {
     for (let i = 0; i < this.piedras.length; i++) {
-      if (
-        this.personaje.posX + this.personaje.ancho / 2 > this.piedras[i].posX - this.piedras[i].tam / 2 &&
-        this.personaje.posX - this.personaje.ancho / 2 < this.piedras[i].posX + this.piedras[i].tam / 2 &&
-        this.personaje.posY + this.personaje.alto / 2 > this.piedras[i].posY - this.piedras[i].tam / 2 &&
-        this.personaje.posY - this.personaje.alto / 2 < this.piedras[i].posY + this.piedras[i].tam / 2
-      ) {
+      if (this.piedras[i].colisionaCon(this.personaje)) {
         this.vidas = this.vidas - 1;
-        this.piedras[i].posY = -500;
+        this.piedras[i].reiniciar(-300);
 
         if (this.vidas <= 0) {
           this.vidas = 0;
           this.perdio = true;
           this.tiempoFinal = frameCount;
+          this.detenerMusica();
 
-          detenerMusicaJuego();
-
-          if (sonidoPerdiste && sonidoPerdiste.isLoaded()) {
-            sonidoPerdiste.setVolume(1);
-            sonidoPerdiste.play();
-          } else {
-            console.log("El sonido de derrota no está cargado");
+          if (!this.sonidoPerdiste.isPlaying()) {
+            this.sonidoPerdiste.play();
           }
         }
       }
     }
   }
 
-  //puntaje
   contarPuntos() {
     for (let i = 0; i < this.piedras.length; i++) {
-      if (
-        this.piedras[i].posY - this.piedras[i].tam / 2 >
-        this.personaje.posY + this.personaje.alto / 2
-      ) {
-        if (
-          this.piedras[i].posX > this.personaje.posX - 140 &&
-          this.piedras[i].posX < this.personaje.posX + 140
-        ) {
+      if (this.piedras[i].pasoPorDebajoDe(this.personaje)) {
+        if (this.piedras[i].fueEsquivadaCercaDe(this.personaje)) {
           this.puntos = this.puntos + 1;
         }
 
-        this.piedras[i].posY = -500;
+        this.piedras[i].reiniciar(-300);
 
         if (this.puntos >= 15) {
           this.gano = true;
           this.tiempoFinal = frameCount;
+          this.detenerMusica();
 
-          detenerMusicaJuego();
-
-          if (sonidoGanaste && sonidoGanaste.isLoaded()) {
-            sonidoGanaste.setVolume(1);
-            sonidoGanaste.play();
-          } else {
-            console.log("El sonido de victoria no está cargado");
+          if (!this.sonidoGanaste.isPlaying()) {
+            this.sonidoGanaste.play();
           }
-
           return;
         }
       }
     }
   }
 
-  //pantalla final
   dibujarFinal() {
-    this.acantilado.dibujarAcantilado();
+    this.acantilado.dibujar();
 
-    //animacion oscurecimiento del fondo
     if (this.oscuridad < 255) {
       this.oscuridad = this.oscuridad + 2;
-    }
-
-    if (this.oscuridad > 255) {
-      this.oscuridad = 255;
     }
 
     noStroke();
     fill(0, 0, 0, this.oscuridad);
     rect(0, 0, width, height);
 
-    //animación del título
     textAlign(CENTER);
     textFont("Georgia");
     textStyle(BOLD);
 
     this.brillo = this.brillo + this.cambioBrillo;
-
     if (this.brillo >= 255) {
       this.brillo = 255;
       this.cambioBrillo = -3;
     }
-
     if (this.brillo <= 60) {
       this.brillo = 60;
       this.cambioBrillo = 3;
     }
 
     textSize(85);
-
-    //textos de las pantallas finales ganar y perder
     if (this.perdio) {
       fill(200, 30, 30, this.brillo);
       text("PERDISTE", width / 2, 155);
     }
-
     if (this.gano) {
       fill(80, 200, 120, this.brillo);
       text("GANASTE", width / 2, 155);
     }
 
-    //parte texto de los finales de cada pantalla
     if (frameCount > this.tiempoFinal + 60) {
       if (this.brilloTexto < 255) {
         this.brilloTexto = this.brilloTexto + 2;
-      }
-
-      if (this.brilloTexto > 255) {
-        this.brilloTexto = 255;
       }
 
       fill(245, 230, 220, this.brilloTexto);
@@ -206,71 +268,39 @@ class Juego {
         text("Las rocas impidieron que Marini", width / 2, 210);
         text("llegara a la cima.", width / 2, 240);
       }
-
       if (this.gano) {
         text("Marini logró esquivar las rocas", width / 2, 210);
         text("y llegar a la cima.", width / 2, 240);
       }
     }
 
-    //botones
-    stroke(190, 125, 115);
-    strokeWeight(2);
-
-    if (mouseX > 300 && mouseX < 500 &&
-        mouseY > 275 && mouseY < 325) {
-      fill(145, 55, 65);
-    } else {
-      fill(85, 30, 40);
-    }
-
-    rect(300, 275, 200, 50, 12);
-    noStroke();
-    fill(245, 230, 220);
-    textAlign(CENTER);
-    textFont("Georgia");
-    textStyle(BOLD);
-    textSize(19);
-
     if (this.perdio) {
-      text("REINTENTAR", 400, 307);
+      this.botonReintentar.texto = "REINTENTAR";
+    } else if (this.gano) {
+      this.botonReintentar.texto = "VOLVER A JUGAR";
     }
 
-    if (this.gano) {
-      text("VOLVER A JUGAR", 400, 307);
-    }
-
-    stroke(190, 125, 115);
-    strokeWeight(2);
-
-    if (mouseX > 300 && mouseX < 500 &&
-        mouseY > 345 && mouseY < 395) {
-      fill(145, 55, 65);
-    } else {
-      fill(85, 30, 40);
-    }
-
-    rect(300, 345, 200, 50, 12);
-    noStroke();
-    fill(245, 230, 220);
-    textAlign(CENTER);
-    textFont("Georgia");
-    textStyle(BOLD);
-    textSize(17);
-    text("VOLVER AL INICIO", 400, 377);
+    this.botonReintentar.dibujar();
+    this.botonVolverInicio.dibujar();
   }
 
-  //reiniciar juego
+  iniciarMusica() {
+    if (!this.sonidoJuego.isPlaying()) {
+      this.sonidoJuego.setVolume(0.35);
+      this.sonidoJuego.loop();
+    }
+  }
+
+  detenerMusica() {
+    if (this.sonidoJuego.isPlaying()) {
+      this.sonidoJuego.stop();
+    }
+  }
+
   reiniciarJuego() {
-    if (sonidoGanaste && sonidoGanaste.isPlaying()) {
-      sonidoGanaste.stop();
-    }
-
-    if (sonidoPerdiste && sonidoPerdiste.isPlaying()) {
-      sonidoPerdiste.stop();
-    }
-
-    detenerMusicaJuego();
+    if (this.sonidoGanaste.isPlaying()) this.sonidoGanaste.stop();
+    if (this.sonidoPerdiste.isPlaying()) this.sonidoPerdiste.stop();
+    this.detenerMusica();
 
     this.vidas = 3;
     this.puntos = 0;
@@ -283,15 +313,40 @@ class Juego {
     this.brilloTexto = 0;
     this.oscuridad = 0;
 
-    this.personaje.posX = width / 2;
-    this.personaje.posY = height - 100;
+    this.personaje.reiniciar();
 
-    this.piedras[0].posY = -30;
-    this.piedras[1].posY = -160;
-    this.piedras[2].posY = -280;
-    this.piedras[3].posY = -450;
-    this.piedras[4].posY = -650;
-    this.piedras[5].posY = -850;
-    this.piedras[6].posY = -1050;
+    for (let i = 0; i < this.piedras.length; i++) {
+      this.piedras[i].reiniciar(-i * 170);
+    }
+  }
+
+  clicMouse() {
+    if (this.pantalla == 0) {
+      if (this.botonJugar.fuePresionado()) {
+        this.pantalla = 1;
+      } else if (this.botonCreditos.fuePresionado()) {
+        this.pantalla = 3;
+      }
+    } else if (this.pantalla == 1) {
+      if (this.botonComenzar.fuePresionado()) {
+        this.reiniciarJuego();
+        this.iniciarMusica();
+        this.pantalla = 2;
+      }
+    } else if (this.pantalla == 3) {
+      if (this.botonVolver.fuePresionado()) {
+        this.pantalla = 0;
+      }
+    } else if (this.pantalla == 2) {
+      if (this.perdio || this.gano) {
+        if (this.botonReintentar.fuePresionado()) {
+          this.reiniciarJuego();
+          this.iniciarMusica();
+        } else if (this.botonVolverInicio.fuePresionado()) {
+          this.reiniciarJuego();
+          this.pantalla = 0;
+        }
+      }
+    }
   }
 }

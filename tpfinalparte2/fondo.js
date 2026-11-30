@@ -3,7 +3,7 @@ class Acantilado {
     this.imagen = imagen;
   }
 
-  dibujarAcantilado() {
+  dibujar() {
     image(this.imagen, 0, 0, width, height);
   }
 }

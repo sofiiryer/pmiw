@@ -1,25 +1,25 @@
 class Juego {
   constructor(imgMarini, imgPiedra, imgAcantilado, sndJuego, sndGanaste, sndPerdiste) {
-    // Recursos recibidos por parámetro (encapsulamiento)
+    
     this.sonidoJuego = sndJuego;
     this.sonidoGanaste = sndGanaste;
     this.sonidoPerdiste = sndPerdiste;
 
-    // Estado de pantallas: 0=Inicio, 1=Instrucciones, 2=Juego, 3=Créditos
+    
     this.pantalla = 0;
 
-    // Instancias de objetos
+   
     this.acantilado = new Acantilado(imgAcantilado);
     this.personaje = new Marini(width / 2, height - 100, imgMarini);
 
-    // Arreglo de piedras creado con ciclo for (como el ejemplo de Nave)
+    
     this.cantPiedras = 7;
     this.piedras = [];
     for (let i = 0; i < this.cantPiedras; i++) {
       this.piedras[i] = new Piedra(imgPiedra, -i * 170);
     }
 
-    // Botones de navegación (objetos de la clase Boton)
+    
     this.botonJugar = new Boton("JUGAR", 300, 275, 200, 50);
     this.botonCreditos = new Boton("CRÉDITOS", 300, 345, 200, 50);
     this.botonComenzar = new Boton("COMENZAR", 300, 335, 200, 50);
@@ -27,14 +27,14 @@ class Juego {
     this.botonReintentar = new Boton("REINTENTAR", 300, 275, 200, 50);
     this.botonVolverInicio = new Boton("VOLVER AL INICIO", 300, 345, 200, 50);
 
-    // Variables de estado de la partida
+    
     this.vidas = 3;
     this.puntos = 0;
     this.perdio = false;
     this.gano = false;
     this.tiempoFinal = 0;
 
-    // Variables de animación
+    
     this.brillo = 0;
     this.cambioBrillo = 3;
     this.brilloTexto = 0;

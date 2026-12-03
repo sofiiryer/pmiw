@@ -1,18 +1,18 @@
 class Juego {
   constructor(imgMarini, imgPiedra, imgAcantilado, sndJuego, sndGanaste, sndPerdiste) {
-    
+    // Recursos recibidos por parámetro (encapsulamiento)
     this.sonidoJuego = sndJuego;
     this.sonidoGanaste = sndGanaste;
     this.sonidoPerdiste = sndPerdiste;
 
-   
+    // Estado de pantallas: 0=Inicio, 1=Instrucciones, 2=Juego, 3=Créditos
     this.pantalla = 0;
 
     // Instancias de objetos
     this.acantilado = new Acantilado(imgAcantilado);
     this.personaje = new Marini(width / 2, height - 100, imgMarini);
 
-    
+    // Arreglo de piedras creado con ciclo for (como el ejemplo de Nave)
     this.cantPiedras = 7;
     this.piedras = [];
     for (let i = 0; i < this.cantPiedras; i++) {
